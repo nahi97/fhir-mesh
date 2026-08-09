@@ -11,13 +11,35 @@ Built as a portfolio project targeting entry-level Data Engineering roles in
 the Digital Health industry (see the architecture notes below for why each
 stage looks the way it does).
 
+## Architecture
+
+```mermaid
+flowchart LR
+    S[Cloud Scheduler, 6h] --> J[Cloud Run Job]
+    J -->|runs real Synthea| R[(GCS, immutable envelope JSON)]
+    R --> B[(BigQuery raw external table)]
+    B -->|dbt staging + silver, incremental+merged| SI[(BigQuery silver)]
+    SI -->|de-identification gate| G[(BigQuery deid)]
+    G -->|gold marts| M[(BigQuery gold)]
+    M --> D[Streamlit dashboard]
+    A[Local Airflow DAG] -. alternative orchestration .-> J
+    L[Bundled Synthea sample] -. local dev, no GCP needed .-> DL[(DuckDB, same dbt models)]
+    DL -.-> D
+    C[GitHub Actions] -. validates dbt, Terraform, privacy gate .-> J
 ```
-Synthea (FHIR R4)  ->  Bronze (raw JSON)  ->  Silver (normalized entities)
-                                                      |
-                                        de-identification gate (Safe Harbor / DSGVO)
-                                                      |
-                                              Gold (cohort marts)  ->  Dashboard
-```
+
+The primary deployable path is GCP. Raw JSON is retained for 30 days and immutable
+(`if_generation_match=0` on write), BigQuery external tables act as the Bronze boundary, dbt
+staging models form Silver, the de-identification gate produces `deid`, and tested marts form
+Gold. DuckDB is a second implementation for local development and CI -- the same dbt models,
+branched only where DuckDB and BigQuery genuinely have no shared syntax, run against the bundled
+sample data with no GCP credentials required.
+
+Every patient in this pipeline is synthetic, generated fresh by Synthea on each scheduled run --
+no real patient data is used anywhere. The de-identification gate is real, though: every date is
+shifted per-patient by a consistent random offset and every id is replaced with a salted hash, so
+the pipeline demonstrates the same Safe Harbor / DSGVO techniques a deployment handling real
+patients would need. See [the data contract](docs/data_contract.md).
 
 ## Dashboard
 
@@ -89,17 +111,7 @@ A real GCP deployment lives in `infrastructure/` (Terraform) and `container/`
 Synthea (bundled with a JRE -- this repo's local dev environment doesn't
 have one) to generate a fresh batch of synthetic patients, lands it in GCS
 as immutable, envelope-wrapped NDJSON, and runs `dbt build --target gcp`
-against BigQuery.
-
-```
-Cloud Scheduler (6h) -> Cloud Run Job -> real Synthea -> GCS (immutable, envelope+payload JSON)
-                                                                |
-                                                  BigQuery external table (fhir_mesh_raw, Bronze)
-                                                                |
-                                       dbt --target gcp: staging view -> silver (incremental+merged)
-                                                                |
-                                        deid gate (dataset "deid") -> gold marts (dataset "gold")
-```
+against BigQuery -- see the diagram at the top of this README for the full flow.
 
 **Deployed and verified end-to-end** (2026-08-09): a real scheduled run generated 85 synthetic
 patients, passed all 89 dbt tests against live BigQuery, and populated the gold marts --
