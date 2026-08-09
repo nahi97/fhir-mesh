@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: deid_patients
+    description: >
+      The de-identification gate's patient output. Direct identifiers
+      (name, SSN, phone, city, exact birth date, exact postal code) are
+      structurally absent -- they are never selected, not just masked.
+      Every gold/ model and the dashboard reads from deid_* only.
+    columns:
+      - name: patient_key
+        data_tests: [unique, not_null]
+
+  - name: deid_encounters
+    columns:
+      - name: encounter_key
+        data_tests: [unique, not_null]
+      - name: patient_key
+        data_tests:
+          - not_null
+          - relationships: { to: ref('deid_patients'), field: patient_key }
+
+  - name: deid_conditions
+    columns:
+      - name: condition_key
+        data_tests: [unique, not_null]
+      - name: patient_key
+        data_tests:
+          - not_null
+          - relationships: { to: ref('deid_patients'), field: patient_key }
+
+  - name: deid_observations
+    columns:
+      - name: observation_key
+        data_tests: [unique, not_null]
+      - name: patient_key
+        data_tests:
+          - not_null
+          - relationships: { to: ref('deid_patients'), field: patient_key }
+
+  - name: deid_medication_requests
+    columns:
+      - name: medication_request_key
+        data_tests: [unique, not_null]
+      - name: patient_key
+        data_tests:
+          - not_null
+          - relationships: { to: ref('deid_patients'), field: patient_key }

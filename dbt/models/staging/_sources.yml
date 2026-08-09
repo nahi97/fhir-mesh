@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: >
+      Bronze-layer FHIR resources landed verbatim as one JSON row per
+      resource by `pipeline/load.py`. No parsing or renaming happens before
+      this point -- that's the staging layer's job.
+    tables:
+      - name: patient
+      - name: encounter
+      - name: condition
+      - name: observation
+      - name: medicationrequest

@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: mart_patient_360
+    description: One row per de-identified patient with condition burden, encounter, and medication summaries. Base table for the dashboard's cohort view.
+    columns:
+      - name: patient_key
+        data_tests:
+          - unique
+          - not_null
+          - relationships: { to: ref('deid_patients'), field: patient_key }
+
+  - name: mart_condition_category_summary
+    description: Condition-category prevalence across the de-identified cohort.
+    columns:
+      - name: condition_category
+        data_tests: [unique, not_null]
+
+  - name: mart_vitals_trend
+    description: Longitudinal BMI/glucose/HbA1c/weight/heart-rate observations per patient, date-shifted.
+    columns:
+      - name: patient_key
+        data_tests:
+          - not_null
+          - relationships: { to: ref('deid_patients'), field: patient_key }
+
+  - name: mart_sdoh_risk
+    description: Social-determinants-of-health risk flags per patient.
+    columns:
+      - name: patient_key
+        data_tests:
+          - unique
+          - not_null
+          - relationships: { to: ref('deid_patients'), field: patient_key }

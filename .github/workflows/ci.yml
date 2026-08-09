@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Lint
+        run: ruff check pipeline dashboard
+
+      - name: Load bronze -> raw
+        run: python -m pipeline.cli load
+
+      - name: dbt build (staging -> silver -> deid -> gold + tests)
+        run: python -m pipeline.cli transform
+
+      - name: Enforce the privacy gate (gold/ must never read raw/silver directly)
+        run: |
+          if grep -rlE "ref\('(raw|silver)_|source\(" dbt/models/gold; then
+            echo "::error::A gold model references raw/silver or a source directly -- it must go through deid/ instead."
+            exit 1
+          fi
+          echo "OK: gold/ models only reference deid_*."

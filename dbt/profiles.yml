@@ -1,0 +1,9 @@
+dh_platform:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # Resolved relative to the working directory dbt is invoked from --
+      # pipeline/cli.py always runs dbt with the repo root as cwd.
+      path: "data/warehouse.duckdb"
+      threads: 4

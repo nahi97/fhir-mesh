@@ -1,0 +1,39 @@
+name: "dh_platform"
+version: "1.0.0"
+config-version: 2
+profile: "dh_platform"
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  # Overridden in CI / prod via --vars or env_var(); never commit a real salt.
+  deid_salt: "change-me-local-dev-only"
+
+seeds:
+  dh_platform:
+    condition_category_map:
+      +column_types:
+        snomed_code: varchar
+
+models:
+  dh_platform:
+    staging:
+      +materialized: view
+      +schema: staging
+    silver:
+      +materialized: table
+      +schema: silver
+    deid:
+      +materialized: table
+      +schema: deid
+    gold:
+      +materialized: table
+      +schema: gold

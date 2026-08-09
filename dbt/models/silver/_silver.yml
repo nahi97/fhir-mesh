@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: silver_patients
+    description: Normalized patient dimension. Still holds direct identifiers -- last layer before the de-identification gate.
+    columns:
+      - name: patient_id
+        data_tests: [unique, not_null]
+      - name: age_years
+
+  - name: silver_encounters
+    columns:
+      - name: encounter_id
+        data_tests: [unique, not_null]
+      - name: patient_id
+        data_tests:
+          - not_null
+          - relationships: { to: ref('silver_patients'), field: patient_id }
+
+  - name: silver_conditions
+    columns:
+      - name: condition_id
+        data_tests: [unique, not_null]
+      - name: patient_id
+        data_tests:
+          - not_null
+          - relationships: { to: ref('silver_patients'), field: patient_id }
+      - name: condition_category
+        data_tests:
+          - accepted_values:
+              values: [cardiometabolic, respiratory, sdoh, injury, dental, pregnancy, hematologic, administrative, other, uncategorized]
+
+  - name: silver_observations
+    columns:
+      - name: observation_id
+        data_tests: [unique, not_null]
+      - name: patient_id
+        data_tests:
+          - not_null
+          - relationships: { to: ref('silver_patients'), field: patient_id }
+
+  - name: silver_medication_requests
+    columns:
+      - name: medication_request_id
+        data_tests: [unique, not_null]
+      - name: patient_id
+        data_tests:
+          - not_null
+          - relationships: { to: ref('silver_patients'), field: patient_id }

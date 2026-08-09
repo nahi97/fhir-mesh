@@ -1,0 +1,73 @@
+# Minimal Airflow stack for running dags/patient_pipeline_dag.py locally.
+# Not used by `python -m pipeline.cli` (which runs the pipeline directly,
+# no Docker required) -- this exists so the Airflow DAG is actually
+# runnable, not just decorative. Requires Docker Desktop (or Docker + WSL2
+# on Windows).
+#
+# Usage:
+#   docker compose up airflow-init   # first run only: creates the admin user
+#   docker compose up                # starts postgres + scheduler + webserver
+#   open http://localhost:8080 (user: airflow / pass: airflow)
+#
+# Adapted from Airflow's own quick-start compose file; trimmed to
+# LocalExecutor + Postgres only, no Redis/Celery, since this is a
+# single-DAG portfolio project, not a multi-worker deployment.
+
+x-airflow-common: &airflow-common
+  image: apache/airflow:2.9.3-python3.11
+  environment:
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    # Demo-only: installs the pipeline's own dependencies into the Airflow
+    # image at container start. Fine for a portfolio project; bake a custom
+    # image instead for anything long-lived.
+    _PIP_ADDITIONAL_REQUIREMENTS: "duckdb==1.1.3 dbt-core==1.8.9 dbt-duckdb==1.8.4"
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./:/opt/airflow/dh-port
+    - airflow-logs:/opt/airflow/logs
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 5
+
+  airflow-init:
+    <<: *airflow-common
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - airflow db migrate && airflow users create --username airflow --password airflow --firstname Airflow --lastname Admin --role Admin --email admin@example.com
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+
+volumes:
+  postgres-db:
+  airflow-logs:
