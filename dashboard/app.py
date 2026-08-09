@@ -74,9 +74,13 @@ with left:
 with right:
     st.subheader("Cardiometabolic cohort")
     cohort = patient_360[patient_360["in_cardiometabolic_cohort"]]
-    st.metric("Cohort size", len(cohort), f"{100 * len(cohort) / len(patient_360):.0f}% of patients")
+    cohort_pct = 100 * len(cohort) / len(patient_360)
+    st.metric("Cohort size", len(cohort), f"{cohort_pct:.0f}% of patients")
     st.dataframe(
-        cohort[["patient_key", "gender", "age_band", "cardiometabolic_conditions", "encounter_count", "medication_count"]],
+        cohort[[
+            "patient_key", "gender", "age_band",
+            "cardiometabolic_conditions", "encounter_count", "medication_count",
+        ]],
         hide_index=True,
         use_container_width=True,
     )
@@ -84,16 +88,22 @@ with right:
 st.divider()
 
 st.subheader("Vitals & labs trend — cardiometabolic cohort")
-st.caption("Dates are patient-shifted (see the de-id gate), so absolute dates aren't real; the sequence and spacing between a patient's own readings is.")
+st.caption(
+    "Dates are patient-shifted (see the de-id gate), so absolute dates aren't real; "
+    "the sequence and spacing between a patient's own readings is."
+)
 metric_options = vitals[["loinc_code", "observation_display"]].drop_duplicates()
 metric_label = st.selectbox(
     "Metric",
     options=metric_options["observation_display"],
 )
-selected_code = metric_options.loc[metric_options["observation_display"] == metric_label, "loinc_code"].iloc[0]
+selected_code = metric_options.loc[
+    metric_options["observation_display"] == metric_label, "loinc_code"
+].iloc[0]
 trend = vitals[vitals["loinc_code"] == selected_code].merge(
     patient_360[["patient_key", "in_cardiometabolic_cohort"]], on="patient_key"
 )
+value_label = trend["value_unit"].iloc[0] if len(trend) else "value"
 fig2 = px.line(
     trend.sort_values("effective_at_shifted"),
     x="effective_at_shifted",
@@ -101,7 +111,7 @@ fig2 = px.line(
     color="patient_key",
     line_dash="in_cardiometabolic_cohort",
     markers=True,
-    labels={"effective_at_shifted": "Date (shifted)", "value_numeric": trend["value_unit"].iloc[0] if len(trend) else "value"},
+    labels={"effective_at_shifted": "Date (shifted)", "value_numeric": value_label},
 )
 st.plotly_chart(fig2, use_container_width=True)
 

@@ -37,7 +37,9 @@ def fetch_dataset(branch: str = "10-patients", bronze_dir: Path = BRONZE_DIR) ->
         extracted = tmp_path / f"sample-bulk-fhir-datasets-{branch}"
         ndjson_files = sorted(extracted.glob("*.ndjson"))
         if not ndjson_files:
-            raise RuntimeError(f"no .ndjson files found in downloaded archive for branch {branch!r}")
+            raise RuntimeError(
+                f"no .ndjson files found in downloaded archive for branch {branch!r}"
+            )
 
         for f in ndjson_files:
             shutil.copy2(f, bronze_dir / f.name)

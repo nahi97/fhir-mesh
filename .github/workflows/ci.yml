@@ -19,8 +19,11 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Lint
-        run: ruff check pipeline dashboard
+      - name: Lint (ruff)
+        run: ruff check pipeline dashboard dags
+
+      - name: Lint (pylint)
+        run: pylint pipeline dashboard dags
 
       - name: Load bronze -> raw
         run: python -m pipeline.cli load

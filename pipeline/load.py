@@ -40,7 +40,10 @@ def load_bronze_to_raw(
     for resource in RESOURCE_TYPES:
         files = sorted(bronze_dir.glob(f"{resource}.*.ndjson"))
         if not files:
-            print(f"  skip {resource}: no bronze files matching {resource}.*.ndjson in {bronze_dir}", flush=True)
+            print(
+                f"  skip {resource}: no bronze files matching {resource}.*.ndjson in {bronze_dir}",
+                flush=True,
+            )
             continue
 
         file_list_sql = ", ".join(f"'{f.as_posix()}'" for f in files)

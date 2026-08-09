@@ -1,0 +1,12 @@
+[FORMAT]
+# Slightly more room than pylint's 100-char default for descriptive SQL/CLI
+# help strings and comments; still enforced, not disabled.
+max-line-length=110
+
+[MESSAGES CONTROL]
+# Small, self-documenting wrapper functions (CLI subcommands, dbt-loader
+# helpers) are deliberately left undocumented rather than padding every
+# one-liner with a docstring that just restates its name; module- and
+# file-level docstrings (which carry the real "why") are kept everywhere.
+disable=
+    missing-function-docstring,

@@ -11,9 +11,14 @@ from __future__ import annotations
 
 import sys
 
-import pendulum
-from airflow.decorators import dag, task
-from airflow.operators.bash import BashOperator
+# airflow/pendulum are only installed inside the Airflow container (see
+# docker-compose.yml's _PIP_ADDITIONAL_REQUIREMENTS), not in this repo's
+# local/CI environment -- Airflow doesn't run natively on this project's
+# dev machine (Windows without WSL), so this file is validated by review
+# and by running it inside docker-compose, not by local pylint/pytest.
+import pendulum  # pylint: disable=import-error
+from airflow.decorators import dag, task  # pylint: disable=import-error
+from airflow.operators.bash import BashOperator  # pylint: disable=import-error
 
 # Repo root as mounted into the Airflow containers -- see docker-compose.yml.
 REPO_ROOT = "/opt/airflow/dh-port"
@@ -33,7 +38,9 @@ def patient_data_platform():
     def load_bronze_to_raw() -> None:
         """Land bronze NDJSON into DuckDB raw tables (pipeline/load.py)."""
         sys.path.insert(0, REPO_ROOT)
-        from pipeline.load import load_bronze_to_raw as _load
+        # Deliberately deferred: pipeline/ only becomes importable once the
+        # sys.path insert above runs, so this can't be a top-level import.
+        from pipeline.load import load_bronze_to_raw as _load  # pylint: disable=import-outside-toplevel
 
         _load()
 
@@ -49,7 +56,8 @@ def patient_data_platform():
         ),
     )
 
-    load_bronze_to_raw() >> dbt_build
+    # Airflow's task-dependency operator, not a discarded expression.
+    load_bronze_to_raw() >> dbt_build  # pylint: disable=expression-not-assigned
 
 
 patient_data_platform()

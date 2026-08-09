@@ -5,3 +5,4 @@ streamlit==1.39.0
 plotly==5.24.1
 pandas==2.2.3
 ruff==0.7.4
+pylint==4.0.6
