@@ -6,4 +6,10 @@ dh_platform:
       # Resolved relative to the working directory dbt is invoked from --
       # pipeline/cli.py always runs dbt with the repo root as cwd.
       path: "data/warehouse.duckdb"
-      threads: 4
+      # DuckDB's local-file backend isn't hardened for many concurrent
+      # threads from Python on Windows -- threads > 1 here has been
+      # observed to intermittently segfault (STATUS_ACCESS_VIOLATION)
+      # mid-build. This project is small enough that single-threaded is
+      # still a ~3 second build; a Postgres/BigQuery/Snowflake target
+      # wouldn't have this constraint.
+      threads: 1
