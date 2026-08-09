@@ -19,6 +19,14 @@ Synthea (FHIR R4)  ->  Bronze (raw JSON)  ->  Silver (normalized entities)
                                               Gold (cohort marts)  ->  Dashboard
 ```
 
+## Dashboard
+
+![Cohort overview: patient count, cardiometabolic cohort, condition prevalence by category](docs/images/dashboard-overview.png)
+
+![Vitals trend chart, patient-shifted dates, per-patient BMI over time](docs/images/dashboard-vitals-trend.png)
+
+![Social determinants of health risk flags per patient](docs/images/dashboard-sdoh.png)
+
 ## Why this shape
 
 - **Bronze/Silver/Gold with domain-oriented marts** mirrors the data-mesh
