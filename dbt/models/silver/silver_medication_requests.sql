@@ -1,3 +1,5 @@
+{{ config(materialized='incremental', unique_key='medication_request_id') }}
+
 select
     medication_request_id,
     patient_id,

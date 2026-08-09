@@ -13,4 +13,4 @@ with shifted as (
 )
 select count(*) as unshifted_rows
 from shifted
-having count(*) filter (where start_at_shifted != start_at) = 0
+having sum(case when start_at_shifted != start_at then 1 else 0 end) = 0

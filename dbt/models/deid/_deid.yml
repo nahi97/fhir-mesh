@@ -18,7 +18,7 @@ models:
       - name: patient_key
         data_tests:
           - not_null
-          - relationships: { to: ref('deid_patients'), field: patient_key }
+          - relationships: { arguments: { to: ref('deid_patients'), field: patient_key } }
 
   - name: deid_conditions
     columns:
@@ -27,7 +27,7 @@ models:
       - name: patient_key
         data_tests:
           - not_null
-          - relationships: { to: ref('deid_patients'), field: patient_key }
+          - relationships: { arguments: { to: ref('deid_patients'), field: patient_key } }
 
   - name: deid_observations
     columns:
@@ -36,7 +36,7 @@ models:
       - name: patient_key
         data_tests:
           - not_null
-          - relationships: { to: ref('deid_patients'), field: patient_key }
+          - relationships: { arguments: { to: ref('deid_patients'), field: patient_key } }
 
   - name: deid_medication_requests
     columns:
@@ -45,4 +45,4 @@ models:
       - name: patient_key
         data_tests:
           - not_null
-          - relationships: { to: ref('deid_patients'), field: patient_key }
+          - relationships: { arguments: { to: ref('deid_patients'), field: patient_key } }

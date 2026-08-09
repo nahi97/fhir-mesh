@@ -11,7 +11,8 @@ models:
       - name: gender
         data_tests:
           - accepted_values:
-              values: ["male", "female"]
+              arguments:
+                values: ["male", "female"]
 
   - name: stg_encounters
     description: One row per patient encounter.
@@ -24,8 +25,9 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('stg_patients')
-              field: patient_id
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id
 
   - name: stg_conditions
     description: One row per diagnosed condition (SNOMED CT coded).
@@ -38,8 +40,9 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('stg_patients')
-              field: patient_id
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id
 
   - name: stg_observations
     description: One row per clinical observation (vitals, labs; LOINC coded).
@@ -52,8 +55,9 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('stg_patients')
-              field: patient_id
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id
 
   - name: stg_medication_requests
     description: One row per prescribed medication (RxNorm coded).
@@ -66,5 +70,6 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('stg_patients')
-              field: patient_id
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id

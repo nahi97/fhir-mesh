@@ -13,3 +13,12 @@ dh_platform:
       # still a ~3 second build; a Postgres/BigQuery/Snowflake target
       # wouldn't have this constraint.
       threads: 1
+    gcp:
+      type: bigquery
+      # ADC via the Cloud Run job's attached service account -- no key file
+      # is ever generated (see infrastructure/main.tf's IAM bindings).
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT') }}"
+      dataset: "{{ env_var('BQ_ANALYTICS_DATASET', 'fhir_mesh_analytics') }}"
+      location: EU
+      threads: 4

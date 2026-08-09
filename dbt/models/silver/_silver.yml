@@ -15,7 +15,7 @@ models:
       - name: patient_id
         data_tests:
           - not_null
-          - relationships: { to: ref('silver_patients'), field: patient_id }
+          - relationships: { arguments: { to: ref('silver_patients'), field: patient_id } }
 
   - name: silver_conditions
     columns:
@@ -24,11 +24,12 @@ models:
       - name: patient_id
         data_tests:
           - not_null
-          - relationships: { to: ref('silver_patients'), field: patient_id }
+          - relationships: { arguments: { to: ref('silver_patients'), field: patient_id } }
       - name: condition_category
         data_tests:
           - accepted_values:
-              values: [cardiometabolic, respiratory, sdoh, injury, dental, pregnancy, hematologic, administrative, other, uncategorized]
+              arguments:
+                values: [cardiometabolic, respiratory, sdoh, injury, dental, pregnancy, hematologic, administrative, other, uncategorized]
 
   - name: silver_observations
     columns:
@@ -37,7 +38,7 @@ models:
       - name: patient_id
         data_tests:
           - not_null
-          - relationships: { to: ref('silver_patients'), field: patient_id }
+          - relationships: { arguments: { to: ref('silver_patients'), field: patient_id } }
 
   - name: silver_medication_requests
     columns:
@@ -46,4 +47,4 @@ models:
       - name: patient_id
         data_tests:
           - not_null
-          - relationships: { to: ref('silver_patients'), field: patient_id }
+          - relationships: { arguments: { to: ref('silver_patients'), field: patient_id } }

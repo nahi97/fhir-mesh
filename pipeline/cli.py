@@ -1,6 +1,6 @@
 """Command-line entry point for the Digital Health data platform.
 
-    python -m pipeline.cli ingest       # fetch bronze data (optional: already bundled)
+    python -m pipeline.cli ingest       # fetch bronze data (auto-run by load/run-all if missing)
     python -m pipeline.cli load         # bronze NDJSON -> DuckDB raw tables
     python -m pipeline.cli transform    # dbt build: staging -> silver -> deid -> gold (+ tests)
     python -m pipeline.cli run-all      # load + transform
@@ -9,6 +9,11 @@
 This is the same logic the Airflow DAG in dags/patient_pipeline_dag.py calls
 from its task functions -- the CLI is what lets the pipeline be run and
 demoed without standing up Airflow.
+
+No sample data is committed to this repo (data/bronze/ is gitignored) --
+`load` fetches the small 10-patient set automatically the first time
+data/bronze/ is empty, so a fresh clone still runs end-to-end with one
+command.
 """
 
 import argparse
@@ -17,7 +22,7 @@ import sys
 from pathlib import Path
 
 from pipeline.ingest import fetch_dataset
-from pipeline.load import load_bronze_to_raw
+from pipeline.load import BRONZE_DIR, load_bronze_to_raw
 
 ROOT = Path(__file__).resolve().parent.parent
 DBT_DIR = ROOT / "dbt"
@@ -28,6 +33,9 @@ def cmd_ingest(args: argparse.Namespace) -> None:
 
 
 def cmd_load(_args: argparse.Namespace) -> None:
+    if not any(BRONZE_DIR.glob("Patient.*.ndjson")):
+        print("data/bronze/ is empty -- fetching the 10-patient sample dataset first", flush=True)
+        fetch_dataset("10-patients")
     load_bronze_to_raw()
 
 

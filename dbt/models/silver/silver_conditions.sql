@@ -4,6 +4,7 @@
 -- 'uncategorized' rather than being dropped -- a real terminology service
 -- (e.g. an OMOP concept mapping or a SNOMED hierarchy lookup) would replace
 -- this seed at scale.
+{{ config(materialized='incremental', unique_key='condition_id') }}
 
 select
     c.condition_id,

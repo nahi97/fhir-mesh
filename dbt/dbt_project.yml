@@ -21,7 +21,7 @@ seeds:
   dh_platform:
     condition_category_map:
       +column_types:
-        snomed_code: varchar
+        snomed_code: string
 
 models:
   dh_platform:

@@ -13,3 +13,21 @@ sources:
       - name: condition
       - name: observation
       - name: medicationrequest
+
+  - name: fhir_mesh_raw
+    database: "{{ env_var('GCP_PROJECT', 'example-project') }}"
+    schema: "{{ env_var('BQ_RAW_DATASET', 'fhir_mesh_raw') }}"
+    description: >
+      BigQuery Bronze boundary: one external table over the GCS raw JSON,
+      landed by container/entrypoint.py. Every FHIR resource type shares this
+      table, discriminated by `feed`; `payload` is typed JSON (not
+      autodetected structs) so heterogeneous FHIR shapes don't need a fixed
+      schema. Used only when dbt runs with --target gcp; the local `raw`
+      source above is unaffected.
+    tables:
+      - name: synthea_raw
+        config:
+          loaded_at_field: observed_at
+          freshness:
+            warn_after: { count: 8, period: hour }
+            error_after: { count: 1, period: day }

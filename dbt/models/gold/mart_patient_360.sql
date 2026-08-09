@@ -11,10 +11,10 @@ with condition_counts as (
 condition_pivot as (
     select
         patient_key,
-        sum(condition_count) filter (where condition_category = 'cardiometabolic') as cardiometabolic_conditions,
-        sum(condition_count) filter (where condition_category = 'respiratory')     as respiratory_conditions,
-        sum(condition_count) filter (where condition_category = 'sdoh')           as sdoh_findings,
-        sum(condition_count)                                                      as total_conditions
+        sum(case when condition_category = 'cardiometabolic' then condition_count else 0 end) as cardiometabolic_conditions,
+        sum(case when condition_category = 'respiratory' then condition_count else 0 end)     as respiratory_conditions,
+        sum(case when condition_category = 'sdoh' then condition_count else 0 end)            as sdoh_findings,
+        sum(condition_count)                                                                  as total_conditions
     from condition_counts
     group by 1
 ),

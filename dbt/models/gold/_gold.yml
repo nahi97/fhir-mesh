@@ -8,7 +8,7 @@ models:
         data_tests:
           - unique
           - not_null
-          - relationships: { to: ref('deid_patients'), field: patient_key }
+          - relationships: { arguments: { to: ref('deid_patients'), field: patient_key } }
 
   - name: mart_condition_category_summary
     description: Condition-category prevalence across the de-identified cohort.
@@ -22,7 +22,7 @@ models:
       - name: patient_key
         data_tests:
           - not_null
-          - relationships: { to: ref('deid_patients'), field: patient_key }
+          - relationships: { arguments: { to: ref('deid_patients'), field: patient_key } }
 
   - name: mart_sdoh_risk
     description: Social-determinants-of-health risk flags per patient.
@@ -31,4 +31,4 @@ models:
         data_tests:
           - unique
           - not_null
-          - relationships: { to: ref('deid_patients'), field: patient_key }
+          - relationships: { arguments: { to: ref('deid_patients'), field: patient_key } }

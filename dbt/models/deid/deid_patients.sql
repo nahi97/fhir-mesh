@@ -9,8 +9,8 @@
 select
     {{ pseudonymize_id('patient_id') }}                              as patient_key,
     gender,
-    extract(year from birth_date)::int                               as birth_year,
-    case when age_years >= 90 then '90+' else cast(age_years as varchar) end as age_band,
+    extract(year from birth_date)                                    as birth_year,
+    case when age_years >= 90 then '90+' else cast(age_years as string) end as age_band,
     is_deceased,
     state,
     left(postal_code, 3)                                             as postal_code_prefix,

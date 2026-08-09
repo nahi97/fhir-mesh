@@ -1,8 +1,13 @@
 duckdb==1.1.3
-dbt-core==1.8.9
-dbt-duckdb==1.8.4
-streamlit==1.39.0
+dbt-core==1.12.0
+dbt-duckdb==1.11.0
+# dbt-bigquery pulls in a newer dbt-core than the 1.8.x this project started
+# on -- dbt-duckdb is pinned to match rather than left on the old line, so
+# the two adapters stay on a mutually compatible dbt-core generation.
+dbt-bigquery==1.12.0
+streamlit==1.61.1
 plotly==5.24.1
 pandas==2.2.3
+google-cloud-storage==3.1.1
 ruff==0.7.4
 pylint==4.0.6

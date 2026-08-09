@@ -38,12 +38,13 @@ Synthea (FHIR R4)  ->  Bronze (raw JSON)  ->  Silver (normalized entities)
 | Layer | Tool | Why |
 |---|---|---|
 | Data source | [Synthea](https://github.com/synthetichealth/synthea) (via [smart-on-fhir/sample-bulk-fhir-datasets](https://github.com/smart-on-fhir/sample-bulk-fhir-datasets), CC0) | Real Synthea FHIR R4 output, no local Java install needed |
-| Warehouse | [DuckDB](https://duckdb.org/) | Zero-setup local warehouse; the dbt profile is a one-line swap to BigQuery/Snowflake for a cloud deployment |
-| Transform | [dbt-core](https://github.com/dbt-labs/dbt-core) + dbt-duckdb | Industry-standard ELT; staging/silver/deid/gold as a real medallion layout |
-| Orchestration | [Airflow](https://airflow.apache.org/) DAG (`dags/`) + a standalone CLI (`pipeline/`) | The DAG is real, runnable Airflow code; the CLI runs the same functions without needing Docker, for local dev/CI |
-| Data quality | dbt schema tests + singular tests | Including a privacy-gate regression test that fails if a direct identifier ever leaks into `deid_patients` |
+| Warehouse | [DuckDB](https://duckdb.org/) locally, [BigQuery](https://cloud.google.com/bigquery) in the cloud | Same dbt models run on both (`--target gcp` swaps the branch, not the models) -- zero-setup for local dev, real warehouse for the deployed version |
+| Transform | [dbt-core](https://github.com/dbt-labs/dbt-core) + dbt-duckdb + dbt-bigquery | Industry-standard ELT; staging/silver/deid/gold as a real medallion layout; silver is incremental+merged for idempotent reprocessing |
+| Cloud infra | [Terraform](https://www.terraform.io/) (`infrastructure/`) | GCS + BigQuery + a least-privilege service account + Cloud Run Job + Cloud Scheduler, no long-lived keys |
+| Orchestration | [Airflow](https://airflow.apache.org/) DAG (`dags/`) locally; scheduled [Cloud Run Job](https://cloud.google.com/run/docs/create-jobs) in the cloud | The DAG is real, runnable Airflow code for local/interview use; the cloud path runs the same shape (ingest, then transform) as a container on a 6-hour schedule |
+| Data quality | dbt schema tests + singular tests + source freshness | Including a privacy-gate regression test that fails if a direct identifier ever leaks into `deid_patients` |
 | Dashboard | [Streamlit](https://streamlit.io/) + Plotly | Reads `gold.*` exclusively |
-| CI | GitHub Actions | Runs the full pipeline + tests, and greps `gold/` for a boundary violation on every push |
+| CI | GitHub Actions | Runs the full local pipeline + tests, greps `gold/` for a boundary violation, parses the `gcp` dbt target, and validates the Terraform, on every push |
 
 ## Quickstart
 
@@ -55,8 +56,10 @@ python -m pipeline.cli run-all       # load bronze -> raw, then dbt build (all l
 python -m pipeline.cli dashboard     # http://localhost:8501
 ```
 
-The 10-patient sample dataset ships with the repo (`data/bronze/`), so
-`run-all` works immediately. To pull a larger, more realistic dataset:
+No sample data is committed to this repo -- `run-all` fetches the small
+10-patient set automatically the first time `data/bronze/` is empty, so a
+fresh clone runs end-to-end with that one command. To pull a larger, more
+realistic dataset instead:
 
 ```bash
 python -m pipeline.cli ingest --branch 100-patients   # or 1000-patients
@@ -71,17 +74,79 @@ docker compose up
 # http://localhost:8080  (airflow / airflow)  -> unpause & trigger patient_data_platform
 ```
 
+## Cloud deployment
+
+A real GCP deployment lives in `infrastructure/` (Terraform) and `container/`
+(the Cloud Run Job image): every 6 hours, a scheduled Cloud Run Job runs real
+Synthea (bundled with a JRE -- this repo's local dev environment doesn't
+have one) to generate a fresh batch of synthetic patients, lands it in GCS
+as immutable, envelope-wrapped NDJSON, and runs `dbt build --target gcp`
+against BigQuery.
+
+```
+Cloud Scheduler (6h) -> Cloud Run Job -> real Synthea -> GCS (immutable, envelope+payload JSON)
+                                                                |
+                                                  BigQuery external table (fhir_mesh_raw, Bronze)
+                                                                |
+                                       dbt --target gcp: staging view -> silver (incremental+merged)
+                                                                |
+                                        deid gate (dataset "deid") -> gold marts (dataset "gold")
+```
+
+**Deployed and verified end-to-end** (2026-08-09): a real scheduled run generated 85 synthetic
+patients, passed all 89 dbt tests against live BigQuery, and populated the gold marts --
+not just "should work," actually run.
+
+- **Dataset topology mirrors local dev exactly**: `fhir_mesh_raw` (Terraform-managed
+  external table, Bronze) and `fhir_mesh_analytics` (Terraform-managed, holds seeds) are
+  provisioned up front; `staging`/`silver`/`deid`/`gold` are separate BigQuery datasets that
+  dbt creates itself at runtime, one per medallion layer -- the same `generate_schema_name`
+  macro that gives DuckDB its per-layer schemas locally does this on BigQuery too, no
+  branching needed. This is a cleaner result than the single-dataset-with-prefixes plan
+  this repo originally documented; the emergent version is what shipped.
+- **Least privilege, no long-lived keys**: the job's service account can write only to the
+  raw bucket, read the raw BigQuery dataset (dataset-scoped), and read/write BigQuery data
+  project-wide (`roles/bigquery.dataEditor` at the project level -- dbt-bigquery's connection
+  bootstrap always calls `datasets.create` as an idempotent "ensure it exists" check, even
+  against an already-created dataset, and that permission has no dataset-scoped equivalent;
+  it's also what lets dbt create the four layer datasets above). Cloud Scheduler's identity
+  can only invoke this one job. Both authenticate via attached identity (Workload
+  Identity / OIDC), never a downloaded key file.
+- **Idempotent by construction**: raw objects are write-once
+  (`if_generation_match=0`); Silver models are `materialized='incremental'`
+  with a merge key on each resource's own id, so a retried run never
+  double-counts a batch.
+- **Same dbt models, two backends**: the handful of staging models that
+  touch raw JSON branch on `target.type` (BigQuery's `JSON_VALUE`/`SAFE_CAST`
+  vs DuckDB's `->>`/`TRY_CAST`); everything from Silver onward is identical
+  SQL on both targets.
+
+This mirrors the architecture of [urban-mobility-lakehouse](https://github.com/nahi97/urban-mobility-lakehouse),
+a sibling portfolio project -- same Terraform shape, same envelope-JSON
+BigQuery Bronze pattern, same idempotency approach, applied here to a
+different domain (synthetic FHIR patients instead of live bike-share/weather
+data, which don't have a patient-data equivalent for good reason -- see
+`docs/data_contract.md`).
+
+**Deploying it**: see `docs/runbook.md` for operations, and the repo owner's
+own notes for the exact `terraform apply` sequence (not run automatically --
+it provisions real, billed GCP resources).
+
 ## Project layout
 
 ```
-data/bronze/          raw FHIR NDJSON (bundled sample + anything pipeline ingest fetches)
-pipeline/              ingest.py (fetch dataset), load.py (bronze -> DuckDB raw), cli.py
-dbt/models/staging/    flattens raw FHIR JSON into typed columns
-dbt/models/silver/     normalized clinical entities, vocabulary-mapped
-dbt/models/deid/       THE GATE -- Safe Harbor / DSGVO-style de-identification
-dbt/models/gold/       cohort marts, built only from deid/
-dashboard/app.py       Streamlit app, reads gold/ only
-dags/                  Airflow DAG (same logic as pipeline/cli.py, orchestrated)
+data/bronze/            raw FHIR NDJSON, gitignored -- fetched by pipeline ingest / auto-fetched by load
+pipeline/               ingest.py (fetch dataset), load.py (bronze -> DuckDB raw), cli.py
+dbt/models/staging/     flattens raw FHIR JSON into typed columns (branches on target.type)
+dbt/models/silver/      normalized clinical entities, vocabulary-mapped, incremental+merged
+dbt/models/deid/        THE GATE -- Safe Harbor / DSGVO-style de-identification
+dbt/models/gold/        cohort marts, built only from deid/
+dashboard/app.py        Streamlit app, reads gold/ only
+dags/                   Airflow DAG (same logic as pipeline/cli.py, orchestrated)
+infrastructure/         Terraform: GCS, BigQuery, service accounts, Cloud Run Job, Scheduler
+container/               Cloud Run Job entrypoint: real Synthea + GCS upload + dbt build
+docs/                    data contract and operations runbook
+Dockerfile               builds the Cloud Run Job image (root-level, matches container/'s COPY paths)
 ```
 
 ## The de-identification gate, specifically
@@ -109,16 +174,16 @@ that widens the model can't silently reintroduce an identifier.
 
 ## Roadmap / what a longer-running version would add
 
-- **Cloud swap**: point the dbt profile at BigQuery (`gcp` output) and land
-  bronze in GCS instead of local disk -- the models don't change.
-- **Terraform** for the cloud resources (bucket, warehouse dataset, IAM),
-  once there's an actual cloud target to provision against.
 - **Great Expectations** alongside dbt tests, for checks that don't fit a
   dbt test (distributional checks, cross-dataset reconciliation).
 - **Per-layer Airflow tasks** via [astronomer-cosmos](https://astronomer.github.io/astronomer-cosmos/),
   turning each dbt model into its own task instead of one `dbt build` task.
 - **A second synthetic source** (claims or device/wearable time series)
   joined by patient ID, to exercise the data-mesh pattern at full scale.
+- **CI-driven deploys**: build/push the container and run `terraform plan`
+  in GitHub Actions on merge, once GCP credentials are wired into repo
+  secrets -- deliberately not done yet, since that's a trust decision, not
+  a code change.
 
 ## Data provenance & license
 
