@@ -6,6 +6,7 @@ select
     snomed_code,
     condition_display,
     condition_category,
+    sdoh_risk_domain,
     {{ shift_date('onset_at', 'patient_id') }}         as onset_at_shifted,
     {{ shift_date('abatement_at', 'patient_id') }}     as abatement_at_shifted,
     is_active

@@ -19,14 +19,20 @@ Required quality rules (enforced as dbt tests, not just documented):
 - `gender` is one of the FHIR-defined values this dataset actually uses.
 - `condition_category` (the SNOMED vocabulary mapping) is one of the known categories;
   unmapped codes fall back to `uncategorized` rather than being silently dropped.
-- Computed `age_years` falls within a plausible human range (0-120).
+- Every code in the vocabulary seed is unique, and `sdoh_risk_domain` is one of the known
+  social-need domains -- set only on findings that indicate a need, never on protective
+  ones like employment or education.
+- Computed `age_years` falls within a plausible human range (0-120), and `age_band` is one
+  of the defined bands.
 
 ## The de-identification gate
 
 `deid_patients` and everything under `dbt/models/deid/` never carry a direct identifier --
 name, SSN, phone, exact address, and exact birth date are not selected, not masked. Age
-collapses to a year (or `90+`, per HIPAA Safe Harbor's age-90 rule); postal code collapses
-to a 3-digit prefix. Every other `deid_*` id is a salted one-way hash of the source id, and
+collapses to a band (`0-17` through `80-89`, or `90+` per HIPAA Safe Harbor's age-90 rule),
+and birth date to a year -- suppressed entirely for anyone born 90+ years ago, since the
+year alone would reveal an age over 89 (`assert_deid_patients_suppresses_birth_year_90_plus`).
+Postal code collapses to a 3-digit prefix. Every other `deid_*` id is a salted one-way hash of the source id, and
 every date is shifted by a per-patient, deterministic-but-unpredictable offset (`deidentify.sql`),
 preserving the interval between a patient's own events without preserving the real calendar
 date. `assert_deid_patients_excludes_direct_identifiers` checks this against the warehouse's

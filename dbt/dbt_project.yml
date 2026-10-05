@@ -22,6 +22,7 @@ seeds:
     condition_category_map:
       +column_types:
         snomed_code: string
+        sdoh_risk_domain: string
 
 models:
   dh_platform:

@@ -1,6 +1,7 @@
--- One row per (de-identified) patient: condition burden by category,
--- encounter utilization, medication count. The base table the dashboard's
--- cohort view reads. Reads deid_* exclusively -- never silver/raw.
+-- One row per (de-identified) patient: condition burden by category, active
+-- social-risk domains, encounter utilization, medication count. The base
+-- table the dashboard's cohort view reads. Reads deid_* (and mart_sdoh_risk,
+-- built from it) -- never silver/raw.
 
 with condition_counts as (
     select patient_key, condition_category, count(*) as condition_count
@@ -13,7 +14,6 @@ condition_pivot as (
         patient_key,
         sum(case when condition_category = 'cardiometabolic' then condition_count else 0 end) as cardiometabolic_conditions,
         sum(case when condition_category = 'respiratory' then condition_count else 0 end)     as respiratory_conditions,
-        sum(case when condition_category = 'sdoh' then condition_count else 0 end)            as sdoh_findings,
         sum(condition_count)                                                                  as total_conditions
     from condition_counts
     group by 1
@@ -38,7 +38,7 @@ select
     p.state,
     coalesce(c.cardiometabolic_conditions, 0) as cardiometabolic_conditions,
     coalesce(c.respiratory_conditions, 0)     as respiratory_conditions,
-    coalesce(c.sdoh_findings, 0)              as sdoh_findings,
+    coalesce(s.active_risk_domains, 0)        as active_sdoh_risk_domains,
     coalesce(c.total_conditions, 0)           as total_conditions,
     coalesce(e.encounter_count, 0)            as encounter_count,
     e.avg_encounter_minutes,
@@ -46,5 +46,6 @@ select
     coalesce(c.cardiometabolic_conditions, 0) > 0 as in_cardiometabolic_cohort
 from {{ ref('deid_patients') }} p
 left join condition_pivot c on p.patient_key = c.patient_key
+left join {{ ref('mart_sdoh_risk') }} s on p.patient_key = s.patient_key
 left join encounter_agg e on p.patient_key = e.patient_key
 left join medication_agg m on p.patient_key = m.patient_key

@@ -28,6 +28,15 @@ restore the required `run_id` objects if they've expired past the retention wind
 run `dbt build --full-refresh --target gcp` -- the incremental Silver models will fully
 reprocess instead of merging.
 
+## Schema changes
+
+- A column added to an incremental Silver model reaches the existing table on the next run
+  (`on_schema_change='append_new_columns'` on `silver_conditions`); other Silver models need
+  `dbt build --full-refresh --target gcp --select <model>+`.
+- A seed that gains or loses columns (e.g. `condition_category_map`) needs
+  `dbt seed --full-refresh --target gcp --select <seed>` once -- dbt truncates and reloads an
+  existing seed table rather than recreating it, so the load fails on the old schema.
+
 ## Cost control
 
 The cloud schedule defaults to every six hours (`infrastructure/main.tf`'s `schedule`

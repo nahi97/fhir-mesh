@@ -184,9 +184,11 @@ Dockerfile               builds the Cloud Run Job image (root-level, matches con
   analysis, while the absolute calendar date is not.
 
 `deid_patients` additionally drops name, SSN, phone, and exact address
-outright, collapses birth date to birth year (except patients 90+, per Safe
-Harbor's age rule, who collapse to `"90+"`), and truncates postal code to a
-3-digit prefix.
+outright, collapses age to a band (`0-17` through `80-89`) and birth date to
+birth year, and truncates postal code to a 3-digit prefix. Patients 90+
+collapse to `"90+"` with their birth year suppressed too -- per Safe Harbor's
+age rule, the year alone would reveal the age
+(`dbt/tests/assert_deid_patients_suppresses_birth_year_90_plus.sql`).
 
 `dbt/tests/assert_deid_patients_excludes_direct_identifiers.sql` checks the
 warehouse's actual column catalog (not just the model file) so a future edit

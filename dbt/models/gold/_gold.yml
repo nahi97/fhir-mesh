@@ -25,10 +25,15 @@ models:
           - relationships: { arguments: { to: ref('deid_patients'), field: patient_key } }
 
   - name: mart_sdoh_risk
-    description: Social-determinants-of-health risk flags per patient.
+    description: >
+      One row per patient with at least one SDOH screening finding. Each
+      flag_* is a social-need domain still active at the end of the patient's
+      record; active_risk_domains counts them.
     columns:
       - name: patient_key
         data_tests:
           - unique
           - not_null
           - relationships: { arguments: { to: ref('deid_patients'), field: patient_key } }
+      - name: active_risk_domains
+        data_tests: [not_null]

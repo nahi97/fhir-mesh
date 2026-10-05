@@ -52,7 +52,7 @@ col1, col2, col3, col4 = st.columns(4)
 col1.metric("Patients", len(patients))
 col2.metric("In cardiometabolic cohort", int(patient_360["in_cardiometabolic_cohort"].sum()))
 col3.metric("Total encounters", int(patient_360["encounter_count"].sum()))
-col4.metric("Patients with an SDOH risk flag", len(sdoh))
+col4.metric("Patients with an active SDOH risk", int((sdoh["active_risk_domains"] > 0).sum()))
 
 st.divider()
 
@@ -118,9 +118,12 @@ st.plotly_chart(fig2, use_container_width=True)
 st.divider()
 
 st.subheader("Social determinants of health — risk flags")
+st.caption(
+    "Social needs still unresolved at the end of each screened patient's record."
+)
 st.dataframe(
     sdoh.merge(patient_360[["patient_key", "gender", "age_band"]], on="patient_key").sort_values(
-        "sdoh_finding_count", ascending=False
+        "active_risk_domains", ascending=False
     ),
     hide_index=True,
     use_container_width=True,

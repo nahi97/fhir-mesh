@@ -1,0 +1,31 @@
+version: 2
+
+seeds:
+  - name: condition_category_map
+    description: >
+      Condition code -> coarse category vocabulary, plus a social-risk domain
+      for SDOH findings. Covers the codes Synthea emits for the categories the
+      gold marts depend on; anything else falls back to 'uncategorized' in
+      silver_conditions. Synthea's dental module codes conditions in
+      ICD-10-CM rather than SNOMED CT, so some keys are ICD-10 codes despite
+      the column name -- stg_conditions keeps the first coding whatever its
+      system. `display` is documentation only; the join is on the code.
+    columns:
+      - name: snomed_code
+        data_tests: [unique, not_null]
+      - name: condition_category
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [cardiometabolic, respiratory, sdoh, injury, dental, pregnancy, hematologic, administrative, other]
+      - name: sdoh_risk_domain
+        description: >
+          Set only on SDOH findings that indicate a social need. Protective or
+          neutral findings -- employment, education level, military service,
+          refugee status, and "not in labor force" (which includes retirees)
+          -- stay null. Keep in sync with the domain list in mart_sdoh_risk.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [social_isolation, unemployment, housing_insecurity, violence_exposure, criminal_record, transportation_barrier, low_education, stress]

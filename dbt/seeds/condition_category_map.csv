@@ -1,41 +1,308 @@
-snomed_code,condition_category
-44054006,cardiometabolic
-714628002,cardiometabolic
-59621000,cardiometabolic
-237602007,cardiometabolic
-80394007,cardiometabolic
-302870006,cardiometabolic
-162864005,cardiometabolic
-444814009,respiratory
-195662009,respiratory
-10509002,respiratory
-40055000,respiratory
-43878008,respiratory
-840544004,respiratory
-840539006,respiratory
-160903007,sdoh
-160904001,sdoh
-741062008,sdoh
-73438004,sdoh
-73595000,sdoh
-706893006,sdoh
-423315002,sdoh
-422650009,sdoh
-424393004,sdoh
-105531004,sdoh
-160968000,sdoh
-224299000,sdoh
-473461003,sdoh
-125605004,injury
-384709000,injury
-44465007,injury
-58150001,injury
-66383009,dental
-18718003,dental
-278602001,dental
-72892002,pregnancy
-161744009,pregnancy
-267020005,pregnancy
-271737000,hematologic
-314529007,administrative
-386661006,other
+snomed_code,condition_category,sdoh_risk_domain,display
+401314000,cardiometabolic,,Acute non-ST segment elevation myocardial infarction (disorder)
+401303003,cardiometabolic,,Acute ST segment elevation myocardial infarction (disorder)
+49436004,cardiometabolic,,Atrial fibrillation (disorder)
+162864005,cardiometabolic,,Body mass index 30+ - obesity (finding)
+408512008,cardiometabolic,,Body mass index 40+ - severely obese (finding)
+230690007,cardiometabolic,,Cerebrovascular accident (disorder)
+88805009,cardiometabolic,,Chronic congestive heart failure (disorder)
+431855005,cardiometabolic,,Chronic kidney disease stage 1 (disorder)
+431856006,cardiometabolic,,Chronic kidney disease stage 2 (disorder)
+433144002,cardiometabolic,,Chronic kidney disease stage 3 (disorder)
+431857002,cardiometabolic,,Chronic kidney disease stage 4 (disorder)
+44054006,cardiometabolic,,Diabetes mellitus type 2 (disorder)
+127013003,cardiometabolic,,Disorder of kidney due to diabetes mellitus (disorder)
+46177005,cardiometabolic,,End-stage renal disease (disorder)
+59621000,cardiometabolic,,Essential hypertension (disorder)
+84114007,cardiometabolic,,Heart failure (disorder)
+399261000,cardiometabolic,,History of coronary artery bypass grafting (situation)
+399211009,cardiometabolic,,History of myocardial infarction (situation)
+80394007,cardiometabolic,,Hyperglycemia (disorder)
+55822004,cardiometabolic,,Hyperlipidemia (disorder)
+302870006,cardiometabolic,,Hypertriglyceridemia (disorder)
+414545008,cardiometabolic,,Ischemic heart disease (disorder)
+237602007,cardiometabolic,,Metabolic syndrome X (disorder)
+90781000119102,cardiometabolic,,Microalbuminuria due to type 2 diabetes mellitus (disorder)
+22298006,cardiometabolic,,Myocardial infarction (disorder)
+368581000119106,cardiometabolic,,Neuropathy due to type 2 diabetes mellitus (disorder)
+1551000119108,cardiometabolic,,Nonproliferative diabetic retinopathy due to type II diabetes mellitus
+714628002,cardiometabolic,,Prediabetes (finding)
+1501000119109,cardiometabolic,,Proliferative diabetic retinopathy due to type II diabetes mellitus
+157141000119108,cardiometabolic,,Proteinuria due to type 2 diabetes mellitus (disorder)
+75498004,respiratory,,Acute bacterial sinusitis (disorder)
+10509002,respiratory,,Acute bronchitis (disorder)
+67782005,respiratory,,Acute respiratory distress syndrome (disorder)
+65710008,respiratory,,Acute respiratory failure (disorder)
+195662009,respiratory,,Acute viral pharyngitis (disorder)
+195967001,respiratory,,Asthma (disorder)
+233678006,respiratory,,Childhood asthma (disorder)
+185086009,respiratory,,Chronic obstructive bronchitis (disorder)
+40055000,respiratory,,Chronic sinusitis (disorder)
+49727002,respiratory,,Cough (finding)
+840539006,respiratory,,Disease caused by severe acute respiratory syndrome coronavirus 2 (disorder)
+267036007,respiratory,,Dyspnea (finding)
+389087006,respiratory,,Hypoxemia (disorder)
+446096008,respiratory,,Perennial allergic rhinitis (disorder)
+232353008,respiratory,,Perennial allergic rhinitis with seasonal variation (disorder)
+233604007,respiratory,,Pneumonia (disorder)
+87433001,respiratory,,Pulmonary emphysema (disorder)
+271825005,respiratory,,Respiratory distress (finding)
+367498001,respiratory,,Seasonal allergic rhinitis (disorder)
+36971009,respiratory,,Sinusitis (disorder)
+267102003,respiratory,,Sore throat (finding)
+248595008,respiratory,,Sputum finding (finding)
+43878008,respiratory,,Streptococcal sore throat (disorder)
+840544004,respiratory,,Suspected disease caused by Severe acute respiratory coronavirus 2 (situation)
+444814009,respiratory,,Viral sinusitis (disorder)
+56018004,respiratory,,Wheezing (finding)
+473461003,sdoh,,Educated to high school level (finding)
+160903007,sdoh,,Full-time employment (finding)
+266948004,sdoh,criminal_record,Has a criminal record (finding)
+32911000,sdoh,housing_insecurity,Homeless (finding)
+105531004,sdoh,housing_insecurity,Housing unsatisfactory (finding)
+713458007,sdoh,transportation_barrier,Lack of access to transportation (finding)
+423315002,sdoh,social_isolation,Limited social contact (finding)
+741062008,sdoh,,Not in labor force (finding)
+224295006,sdoh,low_education,Only received primary school education (finding)
+160904001,sdoh,,Part-time employment (finding)
+224299000,sdoh,,Received higher education (finding)
+446654005,sdoh,,Refugee (person)
+424393004,sdoh,violence_exposure,Reports of violence in the environment (finding)
+160968000,sdoh,,Risk activity involvement (finding)
+1187604002,sdoh,,Serving in military service (finding)
+422650009,sdoh,social_isolation,Social isolation (finding)
+73595000,sdoh,stress,Stress (finding)
+266934004,sdoh,transportation_barrier,Transport problem (finding)
+73438004,sdoh,unemployment,Unemployed (finding)
+706893006,sdoh,violence_exposure,Victim of intimate partner abuse (finding)
+262574004,injury,,Bullet wound (disorder)
+48333001,injury,,Burn injury (morphologic abnormality)
+359817006,injury,,Closed fracture of hip (disorder)
+110030002,injury,,Concussion injury of brain (disorder)
+62564004,injury,,Concussion with loss of consciousness (disorder)
+62106007,injury,,Concussion with no loss of consciousness (disorder)
+403190006,injury,,Epidermal burn of skin (disorder)
+370247008,injury,,Facial laceration (disorder)
+S02.42XA,injury,,"Fracture of alveolus of maxilla, initial encounter for closed fracture"
+S02.42XD,injury,,"Fracture of alveolus of maxilla, subsequent encounter for fracture with routine healing"
+16114001,injury,,Fracture of ankle (disorder)
+125605004,injury,,Fracture of bone (disorder)
+58150001,injury,,Fracture of clavicle (disorder)
+S02.611A,injury,,"Fracture of condylar process of right mandible, initial encounter for closed fracture"
+65966004,injury,,Fracture of forearm (disorder)
+263172003,injury,,Fracture of mandible (disorder)
+S02.609A,injury,,"Fracture of mandible, unspecified, initial encounter for closed fracture"
+33737001,injury,,Fracture of rib (disorder)
+S02.66XK,injury,,"Fracture of symphysis of mandible, subsequent encounter for fracture with nonunion"
+S02.602A,injury,,"Fracture of unspecified part of body of left mandible, initial encounter for closed fracture"
+S02.601A,injury,,"Fracture of unspecified part of body of right mandible, initial encounter for closed fracture"
+1734006,injury,,Fracture of vertebral column with spinal cord injury (disorder)
+15724005,injury,,Fracture of vertebral column without spinal cord injury (disorder)
+263102004,injury,,Fracture subluxation of wrist (disorder)
+403192003,injury,,Full thickness burn (disorder)
+283545005,injury,,Gunshot wound (disorder)
+444470001,injury,,Injury of anterior cruciate ligament (disorder)
+40095003,injury,,Injury of kidney (disorder)
+125601008,injury,,Injury of knee (disorder)
+444448004,injury,,Injury of medial collateral ligament of knee (disorder)
+90460009,injury,,Injury of neck (disorder)
+307731004,injury,,Injury of tendon of the rotator cuff of shoulder (disorder)
+312608009,injury,,Laceration - injury (disorder)
+284551006,injury,,Laceration of foot (disorder)
+283371005,injury,,Laceration of forearm (disorder)
+284549007,injury,,Laceration of hand (disorder)
+283385000,injury,,Laceration of thigh (disorder)
+S02.40AB,injury,,"Malar fracture, right side, initial encounter for open fracture"
+443165006,injury,,Osteoporotic fracture of bone (disorder)
+403191005,injury,,Partial thickness burn (disorder)
+384709000,injury,,Sprain (morphologic abnormality)
+44465007,injury,,Sprain of ankle (disorder)
+70704007,injury,,Sprain of wrist (disorder)
+127295002,injury,,Traumatic brain injury (disorder)
+81629009,injury,,Traumatic dislocation of temporomandibular joint (disorder)
+262521009,injury,,Traumatic injury of spinal cord and/or vertebral column (disorder)
+127294003,injury,,Traumatic or nontraumatic brain injury (disorder)
+S02.92XB,injury,,"Unspecified fracture of facial bones, initial encounter for open fracture"
+39848009,injury,,Whiplash injury to neck (disorder)
+K00.2,dental,,Abnormalities of size and form of teeth
+1172608001,dental,,Accretion on tooth
+K04.4,dental,,Acute apical periodontitis of pulpal origin
+31642005,dental,,Acute gingivitis
+K05.01,dental,,"Acute gingivitis, non-plaque induced"
+K05.00,dental,,"Acute gingivitis, plaque induced"
+K05.21,dental,,"Aggressive periodontitis, localized"
+K05.212,dental,,"Aggressive periodontitis, localized, moderate"
+K05.213,dental,,"Aggressive periodontitis, localized, severe"
+M27.3,dental,,Alveolitis of jaws
+14901003,dental,,Ankylosis of tooth
+K02.3,dental,,Arrested dental caries
+718052004,dental,,Asymptomatic periapical periodontitis
+K12.2,dental,,Cellulitis and abscess of mouth
+K04.5,dental,,Chronic apical periodontitis
+K05.10,dental,,"Chronic gingivitis, plaque induced"
+5689008,dental,,Chronic periodontitis
+K05.32,dental,,"Chronic periodontitis, generalized"
+K05.322,dental,,"Chronic periodontitis, generalized, moderate"
+K05.323,dental,,"Chronic periodontitis, generalized, severe"
+K05.321,dental,,"Chronic periodontitis, generalized, slight"
+K05.329,dental,,"Chronic periodontitis, generalized, unspecified severity"
+K05.31,dental,,"Chronic periodontitis, localized"
+K05.312,dental,,"Chronic periodontitis, localized, moderate"
+K05.313,dental,,"Chronic periodontitis, localized, severe"
+K05.311,dental,,"Chronic periodontitis, localized, slight"
+K05.319,dental,,"Chronic periodontitis, localized, unspecified severity"
+K05.30,dental,,"Chronic periodontitis, unspecified"
+K08.131,dental,,"Complete loss of teeth due to caries, class I"
+K08.133,dental,,"Complete loss of teeth due to caries, class III"
+K08.134,dental,,"Complete loss of teeth due to caries, class IV"
+K08.139,dental,,"Complete loss of teeth due to caries, unspecified class"
+K08.194,dental,,"Complete loss of teeth due to other specified cause, class IV"
+K08.199,dental,,"Complete loss of teeth due to other specified cause, unspecified class"
+K08.111,dental,,"Complete loss of teeth due to trauma, class I"
+K08.109,dental,,"Complete loss of teeth, unspecified cause, unspecified class"
+1085741000119102,dental,,Contour of existing restoration of tooth biologically incompatible with oral health
+K03.81,dental,,Cracked tooth
+109747007,dental,,Cracked tooth
+M26.31,dental,,Crowding of fully erupted teeth
+266421008,dental,,Dental arch relationship anomaly
+80967001,dental,,Dental caries
+1085951000119102,dental,,Dental caries on pit and fissure surface limited to enamel
+K02.51,dental,,Dental caries on pit and fissure surface limited to enamel
+1085961000119100,dental,,Dental caries on pit and fissure surface penetrating into dentin
+K02.52,dental,,Dental caries on pit and fissure surface penetrating into dentin
+1085971000119106,dental,,Dental caries on pit and fissure surface penetrating into pulp
+K02.53,dental,,Dental caries on pit and fissure surface penetrating into pulp
+K02.6,dental,,Dental caries on smooth surface
+K02.61,dental,,Dental caries on smooth surface limited to enamel
+1085981000119109,dental,,Dental caries on smooth surface limited to enamel
+K02.62,dental,,Dental caries on smooth surface penetrating into dentin
+1085991000119107,dental,,Dental caries on smooth surface penetrating into dentin
+K02.63,dental,,Dental caries on smooth surface penetrating into pulp
+1086001000119108,dental,,Dental caries on smooth surface penetrating into pulp
+K02.9,dental,,"Dental caries, unspecified"
+278558000,dental,,Dental filling lost (finding)
+109735001,dental,,Dental restoration failure of marginal integrity
+K02.7,dental,,Dental root caries
+K03.6,dental,,Deposits [accretions] on teeth
+K09.1,dental,,Developmental (nonodontogenic) cysts of oral region
+M27.0,dental,,Developmental disorders of jaws
+K09.0,dental,,Developmental odontogenic cysts
+K03.9,dental,,"Disease of hard tissues of teeth, unspecified"
+M27.9,dental,,"Disease of jaws, unspecified"
+K08.9,dental,,"Disorder of teeth and supporting structures, unspecified"
+105995000,dental,,Disorder of teeth AND/OR supporting structures
+371136004,dental,,Disorder of tooth development
+K00.9,dental,,"Disorder of tooth development, unspecified"
+K00.6,dental,,Disturbances in tooth eruption
+K01.0,dental,,Embedded teeth
+360431007,dental,,Embedded tooth
+K03.2,dental,,Erosion of teeth
+53963006,dental,,Excessive attrition of teeth
+734025005,dental,,Excessive spacing of fully erupted teeth
+K08.0,dental,,Exfoliation of teeth due to systemic causes
+S02.5,dental,,Fracture of tooth (traumatic)
+S02.5XXA,dental,,"Fracture of tooth (traumatic), initial encounter for closed fracture"
+S02.5XXB,dental,,"Fracture of tooth (traumatic), initial encounter for open fracture"
+S02.5XXS,dental,,"Fracture of tooth (traumatic), sequela"
+278588009,dental,,Fractured dental filling (finding)
+1086891000119105,dental,,Fractured dental restorative material with loss of material
+K08.531,dental,,Fractured dental restorative material with loss of material
+707251008,dental,,Generalised chronic periodontitis
+718062006,dental,,Generalised moderate chronic periodontitis
+718061004,dental,,Generalised severe chronic periodontitis
+18718003,dental,,Gingival disease (disorder)
+54711002,dental,,Gingival enlargement
+K06.0,dental,,Gingival recession
+4356008,dental,,Gingival recession
+K06.01,dental,,"Gingival recession, localized"
+66383009,dental,,Gingivitis (disorder)
+M26.33,dental,,Horizontal displacement of fully erupted tooth or teeth
+196416002,dental,,Impacted molars (disorder)
+K01.1,dental,,Impacted teeth
+235104008,dental,,Impacted tooth
+427898007,dental,,Infection of tooth (disorder)
+M27.2,dental,,Inflammatory conditions of jaws
+K04.02,dental,,Irreversible pulpitis
+K13.6,dental,,Irritative hyperplasia of oral mucosa
+278598003,dental,,Leaking dental filling (finding)
+K13.2,dental,,"Leukoplakia and other disturbances of oral epithelium, including tongue"
+K13.21,dental,,"Leukoplakia of oral mucosa, including tongue"
+707252001,dental,,Localised chronic periodontitis
+59898000,dental,,Localised gingival recession
+715286003,dental,,Localised moderate chronic periodontitis
+715860003,dental,,Localised severe aggressive periodontitis
+715287007,dental,,Localised severe chronic periodontitis
+715843008,dental,,Localised slight aggressive periodontitis
+278602001,dental,,Loose dental filling (finding)
+37320007,dental,,Loss of teeth (disorder)
+47944004,dental,,Malocclusion of teeth
+120541000119103,dental,,Mottled teeth
+K04.1,dental,,Necrosis of pulp
+K08.51,dental,,Open restoration margins of tooth
+K12.31,dental,,Oral mucositis (ulcerative) due to antineoplastic therapy
+K12.33,dental,,Oral mucositis (ulcerative) due to radiation
+K12.30,dental,,"Oral mucositis (ulcerative), unspecified"
+M27.61,dental,,Osseointegration failure of dental implant
+K04.9,dental,,Other and unspecified diseases of pulp and periapical tissues
+K09.8,dental,,"Other cysts of oral region, not elsewhere classified"
+K00.8,dental,,Other disorders of tooth development
+K13.29,dental,,"Other disturbances of oral epithelium, including tongue"
+M27.69,dental,,Other endosseous dental implant failure
+K13.79,dental,,Other lesions of oral mucosa
+K12.39,dental,,Other oral mucositis (ulcerative)
+M27.8,dental,,Other specified diseases of jaws
+K06.8,dental,,Other specified disorders of gingiva and edentulous alveolar ridge
+K08.8,dental,,Other specified disorders of teeth and supporting structures
+K08.439,dental,,"Partial loss of teeth due to caries, unspecified class"
+K08.491,dental,,"Partial loss of teeth due to other specified cause, class I"
+K08.499,dental,,"Partial loss of teeth due to other specified cause, unspecified class"
+K08.422,dental,,"Partial loss of teeth due to periodontal diseases, class II"
+K08.423,dental,,"Partial loss of teeth due to periodontal diseases, class III"
+K08.411,dental,,"Partial loss of teeth due to trauma, class I"
+K08.413,dental,,"Partial loss of teeth due to trauma, class III"
+K08.414,dental,,"Partial loss of teeth due to trauma, class IV"
+K08.419,dental,,"Partial loss of teeth due to trauma, unspecified class"
+K08.401,dental,,"Partial loss of teeth, unspecified cause, class I"
+K08.403,dental,,"Partial loss of teeth, unspecified cause, class III"
+K08.404,dental,,"Partial loss of teeth, unspecified cause, class IV"
+K08.409,dental,,"Partial loss of teeth, unspecified cause, unspecified class"
+K03.3,dental,,Pathological resorption of teeth
+70931000,dental,,Pathological resorption of tooth
+K04.6,dental,,Periapical abscess with sinus
+K04.7,dental,,Periapical abscess without sinus
+2556008,dental,,Periodontal disease
+K05.6,dental,,"Periodontal disease, unspecified"
+K05.4,dental,,Periodontosis
+M27.62,dental,,Post-osseointegration biological failure of dental implant
+109570002,dental,,Primary dental caries (disorder)
+K04.0,dental,,Pulpitis
+1255252008,dental,,Resorption of alveolar process due to dental trauma (disorder)
+66569006,dental,,Retained dental root
+K08.3,dental,,Retained dental root
+196273001,dental,,Supplemental tooth
+8004003,dental,,Teething syndrome
+K00.7,dental,,Teething syndrome
+234949000,dental,,Tooth eruption disorder
+K08.50,dental,,"Unsatisfactory restoration of tooth, unspecified"
+K04.90,dental,,Unspecified diseases of pulp and periapical tissues
+K13.70,dental,,Unspecified lesions of oral mucosa
+35999006,pregnancy,,Blighted ovum (disorder)
+156073000,pregnancy,,Complete miscarriage (disorder)
+609496007,pregnancy,,Complication occurring during pregnancy (disorder)
+198992004,pregnancy,,Eclampsia in pregnancy (disorder)
+267020005,pregnancy,,History of tubal ligation (situation)
+19169002,pregnancy,,Miscarriage in first trimester (disorder)
+85116003,pregnancy,,Miscarriage in second trimester (disorder)
+72892002,pregnancy,,Normal pregnancy (finding)
+161744009,pregnancy,,Past pregnancy history of miscarriage (situation)
+398254007,pregnancy,,Pre-eclampsia (disorder)
+79586000,pregnancy,,Tubal pregnancy (disorder)
+271737000,hematologic,,Anemia (disorder)
+47318007,hematologic,,Drug-induced neutropenia (disorder)
+D46.4,hematologic,,"Refractory anemia, unspecified"
+Z01.21,administrative,,Encounter for dental examination and cleaning with abnormal findings
+Z01.20,administrative,,Encounter for dental examination and cleaning without abnormal findings
+Z13.84,administrative,,Encounter for screening for dental disorders
+Z13.83,administrative,,Encounter for screening for respiratory disorder NEC
+314529007,administrative,,Medication review due (situation)
+386661006,other,,Fever (finding)
